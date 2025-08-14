@@ -99,6 +99,7 @@ struct libcriu_wrapper_s
   void (*criu_set_work_dir_fd) (int fd);
   int (*criu_set_lsm_profile) (const char *name);
   int (*criu_set_lsm_mount_context) (const char *name);
+  int (*criu_set_port_mappings) (const char *mappings);
 };
 
 static struct libcriu_wrapper_s *libcriu_wrapper;
@@ -194,6 +195,7 @@ load_wrapper (struct libcriu_wrapper_s **wrapper_out, libcrun_error_t *err)
   LOAD_CRIU_FUNCTION (criu_set_work_dir_fd, false);
   LOAD_CRIU_FUNCTION (criu_set_lsm_profile, false);
   LOAD_CRIU_FUNCTION (criu_set_lsm_mount_context, false);
+  LOAD_CRIU_FUNCTION (criu_set_port_mappings, false);
 
   libcriu_wrapper = *wrapper_out = wrapper;
   wrapper = NULL;
@@ -916,6 +918,13 @@ libcrun_container_restore_linux_criu (libcrun_container_status_t *status, libcru
       ret = libcriu_wrapper->criu_set_lsm_mount_context (cr_options->lsm_mount_context);
       if (UNLIKELY (ret != 0))
         return crun_make_error (err, -ret, "error setting LSM mount context to `%s`", cr_options->lsm_mount_context);
+    }
+
+  if (cr_options->port_mappings != NULL)
+    {
+      ret = libcriu_wrapper->criu_set_port_mappings (cr_options->port_mappings);
+      if (UNLIKELY (ret != 0))
+        return crun_make_error (err, -ret, "error setting port mappings to `%s`", cr_options->port_mappings);
     }
 
   /* Tell CRIU about external bind mounts. */

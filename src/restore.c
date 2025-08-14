@@ -48,6 +48,7 @@ enum
   OPTION_NETWORK_LOCK_METHOD,
   OPTION_LSM_PROFILE,
   OPTION_LSM_MOUNT_CONTEXT,
+  OPTION_PORT_MAPPINGS,
 };
 
 static char doc[] = "OCI runtime";
@@ -75,6 +76,7 @@ static struct argp_option options[]
         { "network-lock", OPTION_NETWORK_LOCK_METHOD, 0, 0, "set network lock method", 0 },
         { "lsm-profile", OPTION_LSM_PROFILE, "VALUE", 0, "Specify an LSM profile to be used during restore in the form of TYPE:NAME", 0 },
         { "lsm-mount-context", OPTION_LSM_MOUNT_CONTEXT, "VALUE", 0, "Specify an LSM mount context to be used during restore", 0 },
+        { "port-mappings", OPTION_PORT_MAPPINGS, "MAPPINGS", 0, "Map ports during restore. MAPPINGS is a comma-separated list of external:internal port mappings", 0 },
         {
             0,
         } };
@@ -147,6 +149,10 @@ parse_opt (int key, char *arg, struct argp_state *state)
 
     case OPTION_LSM_MOUNT_CONTEXT:
       cr_options.lsm_mount_context = argp_mandatory_argument (arg, state);
+      break;
+
+    case OPTION_PORT_MAPPINGS:
+      cr_options.port_mappings = argp_mandatory_argument (arg, state);
       break;
 
     default:
